@@ -379,6 +379,57 @@ function email_list(): array { // all mailboxes of the whole account (main domai
     usort($out, fn($a, $b) => strcmp($a['domain'] . $a['user'], $b['domain'] . $b['user'])); return ['ok' => true, 'data' => $out, 'err' => ''];
 }
 function email_domains(): array { $r = cp_call('Email', 'list_mail_domains'); if (!$r['ok']) return []; $o = []; foreach ((array)$r['data'] as $d) $o[] = is_array($d) ? (string)($d['domain'] ?? '') : (string)$d; return array_values(array_filter($o)); }
+// ===== Self-update from the admin (upload cssgroup-install.zip) =====
+function app_version(): string { $f = APP_DIR . '/VERSION'; return is_file($f) ? trim((string)file_get_contents($f)) : 'unknown'; }
+function upd_safe(string $n): bool { return $n !== '' && !str_contains($n, '..') && !str_starts_with($n, '/') && !str_contains($n, '\\') && !str_contains($n, "\0") && !preg_match('#^[A-Za-z]:#', $n); }
+function upd_php_ok(string $code): bool { try { token_get_all($code, TOKEN_PARSE); return true; } catch (\Throwable $e) { return false; } }
+function upd_names(ZipArchive $z): array { $o = []; for ($i = 0; $i < $z->numFiles; $i++) $o[$i] = str_replace('\\', '/', (string)$z->getNameIndex($i)); return $o; }
+function upd_put(string $dest, string $data): bool { @mkdir(dirname($dest), 0755, true); $t = $dest . '.tmp' . getmypid(); if (@file_put_contents($t, $data, LOCK_EX) === false) return false; @chmod($t, 0644); return @rename($t, $dest); }
+function upd_inner(ZipArchive $z, array $names, string $suffix): ?ZipArchive { foreach ($names as $i => $n) if (str_ends_with($n, $suffix) && !str_contains($n, '__MACOSX')) { $d = $z->getFromIndex($i); if ($d === false) return null; $t = tempnam(sys_get_temp_dir(), 'cssu'); file_put_contents($t, $d); $in = new ZipArchive; if ($in->open($t) === true) { register_shutdown_function(fn() => @unlink($t)); return $in; } } return null; }
+function upd_backups(): array { $d = DATA_DIR . '/backups'; $o = []; foreach ((array)@scandir($d) as $n) if ($n !== '.' && $n !== '..' && is_dir("$d/$n")) $o[] = $n; rsort($o); return $o; }
+/** Applies an uploaded installer bundle (or a single admin/site zip). Returns [bool ok, string message]. */
+function admin_update(string $zipPath, string $webRoot): array {
+    if (!class_exists('ZipArchive')) return [false, 'This server has no zip support (cPanel > Select PHP Version > Extensions > zip).'];
+    $z = new ZipArchive; if ($z->open($zipPath) !== true) return [false, 'That file is not a valid zip.'];
+    $names = upd_names($z); foreach ($names as $n) if (!upd_safe($n)) return [false, 'The zip contains unsafe paths.'];
+    $adm = upd_inner($z, $names, 'cssgroup-admin.zip'); $site = upd_inner($z, $names, 'css-group-site.zip');
+    if (!$adm && in_array('app/lib.php', $names, true) && in_array('public/index.php', $names, true)) $adm = $z;
+    if (!$site && !$adm && in_array('index.html', $names, true) && in_array('about.html', $names, true)) $site = $z;
+    if (!$adm && !$site) return [false, 'This is not a CSS Group installer. Upload cssgroup-install.zip.'];
+    $an = $adm ? upd_names($adm) : []; $sn = $site ? upd_names($site) : [];
+    foreach (array_merge($an, $sn) as $n) if (!upd_safe($n)) return [false, 'The zip contains unsafe paths.'];
+    if ($adm) { foreach ($an as $i => $n) if (str_ends_with($n, '.php') && in_array($n, ['app/lib.php', 'app/install_switch.php', 'public/index.php'], true)) { $c = $adm->getFromIndex($i); if ($c === false || !upd_php_ok($c) || !str_contains($c, '<?php')) return [false, 'The update file is damaged (' . $n . ' failed the check). Nothing was changed.']; } if (!in_array('app/lib.php', $an, true) || !in_array('public/index.php', $an, true)) return [false, 'The admin package is incomplete. Nothing was changed.']; }
+    $from = app_version(); $ts = date('Ymd-His'); $bk = DATA_DIR . '/backups/' . $ts; @mkdir($bk . '/app', 0700, true); @mkdir($bk . '/public', 0700, true); @mkdir($bk . '/site', 0700, true);
+    foreach (['lib.php', 'install_switch.php', 'VERSION'] as $f) if (is_file(APP_DIR . "/$f")) @copy(APP_DIR . "/$f", "$bk/app/$f");
+    foreach ((array)scandir($webRoot) as $f) if ($f !== '.' && $f !== '..' && is_file("$webRoot/$f")) @copy("$webRoot/$f", "$bk/public/$f");
+    $count = 0; $tok = (string)cfg('preview_token');
+    if ($adm) {
+        $later = null;
+        foreach ($an as $i => $n) { if (str_ends_with($n, '/')) continue; $d = $adm->getFromIndex($i); if ($d === false) continue;
+            if (in_array($n, ['app/lib.php', 'app/install_switch.php', 'app/VERSION'], true)) { if (!upd_put(APP_DIR . '/' . basename($n), $d)) return [false, 'Could not write ' . $n . '. Check folder permissions. (A backup is in data/backups/' . $ts . ')']; $count++; }
+            elseif (str_starts_with($n, 'public/') && basename($n) !== '.user.ini') { $rel = substr($n, 7); if ($rel === 'index.php') { $later = $d; continue; } if (!upd_put($webRoot . '/' . $rel, $d)) return [false, 'Could not write ' . $n . '. (Backup: data/backups/' . $ts . ')']; $count++; } }
+        if ($later !== null) { if (!upd_put($webRoot . '/index.php', $later)) return [false, 'Could not write public/index.php. (Backup: data/backups/' . $ts . ')']; $count++; }
+    }
+    if ($site) {
+        $skip = fn(string $n) => $n === 'config.js' || str_starts_with($n, 'images/uploads/') || str_starts_with($n, 'submissions/') || str_starts_with($n, 'maintenance.');
+        foreach ($sn as $i => $n) { if (str_ends_with($n, '/') || $skip($n)) continue; $d = $site->getFromIndex($i); if ($d === false) continue;
+            if (!is_file(site_root() . '/config.js') && $n !== 'config.js') { /* keep going */ }
+            $dst = site_root() . '/' . $n; if (is_file($dst)) { @mkdir(dirname("$bk/site/$n"), 0700, true); @copy($dst, "$bk/site/$n"); }
+            if ($n === '.htaccess') $d = str_replace('__PREVIEW_TOKEN__', $tok, $d);
+            if (!upd_put($dst, $d)) return [false, 'Could not write the website file ' . $n . '. (Backup: data/backups/' . $ts . ')']; $count++; }
+    }
+    @switch_install(); foreach (array_slice(upd_backups(), 3) as $old) rrmdir(DATA_DIR . '/backups/' . $old);
+    if (function_exists('opcache_reset')) @opcache_reset();
+    audit('Updated the admin/website from an uploaded package (' . $count . ' files)');
+    return [true, 'Update installed (' . $count . ' files). Version before: ' . $from . '. Your settings, users, photos and news were not touched. If anything looks wrong, use "Restore previous version".'];
+}
+function admin_restore(string $webRoot): array {
+    $b = upd_backups(); if (!$b) return [false, 'There is no backup to restore.']; $bk = DATA_DIR . '/backups/' . $b[0]; $n = 0;
+    foreach (['lib.php', 'install_switch.php', 'VERSION'] as $f) if (is_file("$bk/app/$f") && upd_put(APP_DIR . "/$f", (string)file_get_contents("$bk/app/$f"))) $n++;
+    foreach ((array)@scandir("$bk/public") as $f) if ($f !== '.' && $f !== '..' && is_file("$bk/public/$f") && upd_put("$webRoot/$f", (string)file_get_contents("$bk/public/$f"))) $n++;
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$bk/site", FilesystemIterator::SKIP_DOTS)); foreach ($it as $f) if ($f->isFile()) { $rel = substr($f->getPathname(), strlen("$bk/site/")); if (upd_put(site_root() . '/' . $rel, (string)file_get_contents($f->getPathname()))) $n++; }
+    if (function_exists('opcache_reset')) @opcache_reset(); audit('Restored the previous version (' . $b[0] . ')'); return [true, 'Previous version restored (' . $n . ' files).'];
+}
 function maintenance_is_on(): bool { return is_file(site_root() . '/maintenance.flag'); }
 
 /* ---------- uploads ---------- */

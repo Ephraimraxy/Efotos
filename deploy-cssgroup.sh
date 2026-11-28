@@ -28,7 +28,7 @@ chmod 755 public_html/_sites public_html/_sites/css-new public_html/_sites/css-n
 echo "4/6 Installing the admin panel (outside public_html)"
 if [ -f cssgroup-admin/app/config.php ] && ! grep -q "__PREVIEW_TOKEN__" cssgroup-admin/app/config.php; then
   # installed before: update the code only, keep config, users, settings, history
-  unzip -oq "$ZD/cssgroup-admin.zip" 'public/*' 'app/lib.php' 'app/install_switch.php' -d cssgroup-admin && ok "admin code updated, your data kept"
+  unzip -oq "$ZD/cssgroup-admin.zip" 'public/*' 'app/lib.php' 'app/install_switch.php' 'app/VERSION' -d cssgroup-admin && ok "admin code updated, your data kept"
 else
   unzip -oq "$ZD/cssgroup-admin.zip" -d cssgroup-admin && ok "admin extracted to ~/cssgroup-admin"
 fi

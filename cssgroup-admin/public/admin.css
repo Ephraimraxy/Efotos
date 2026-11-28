@@ -79,3 +79,13 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10p
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 18px}.pwrow{display:flex;gap:10px;align-items:center}.pwrow input{flex:1}.pwrow .btn{margin:6px 0 0}
 .find{max-width:240px;margin:0 0 0 auto!important}ol.steps{padding-left:20px;margin:0 0 14px}ol.steps li{margin:6px 0}
 @media(max-width:900px){.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}aside{box-shadow:none}.navtoggle:checked~.shell aside{box-shadow:12px 0 40px rgba(0,0,0,.3)}}
+.pwwrap{position:relative;display:block}.pwwrap input{padding-right:48px}.eye{position:absolute;right:6px;top:calc(50% + 3px);transform:translateY(-50%);width:38px;height:38px;border:0;background:none;color:var(--m);cursor:pointer;display:grid;place-items:center;border-radius:9px}.eye:hover{color:var(--g2);background:#eef6f0}
+.inl .pwwrap{display:inline-block}
+
+/* in-page confirmation dialog */
+.dlg[hidden]{display:none}.dlg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}.dlg-scrim{position:absolute;inset:0;background:rgba(8,28,17,.55);backdrop-filter:blur(3px);animation:dfade .15s}
+.dlg-card{position:relative;background:#fff;border-radius:18px;padding:26px 24px 20px;max-width:420px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center;animation:dpop .18s cubic-bezier(.2,.9,.3,1.2)}
+.dlg-ic{width:52px;height:52px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:26px;font-weight:800;background:#e4f6ea;color:var(--g2)}.dlg-ic.danger{background:#fde8e5;color:var(--err)}
+.dlg-card h3{margin:0 0 6px;font-size:19px}.dlg-card p{margin:0 0 20px;color:var(--m);line-height:1.5;word-break:break-word}.dlg-btns{display:flex;gap:10px;justify-content:center}.dlg-btns .btn{margin:0;min-width:120px}
+.btn.dlg-danger{background:linear-gradient(180deg,#d6483a,var(--err));box-shadow:0 4px 12px rgba(192,57,43,.3)}.btn.dlg-danger:hover{background:#a93226}body.dlg-open{overflow:hidden}
+@keyframes dfade{from{opacity:0}}@keyframes dpop{from{opacity:0;transform:translateY(10px) scale(.96)}}

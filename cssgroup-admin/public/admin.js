@@ -1,8 +1,34 @@
 /* tiny helpers for the admin panel (no inline scripts, so the strict Content-Security-Policy stays on) */
-document.addEventListener('submit', function (e) {
-  var m = e.target.getAttribute && e.target.getAttribute('data-confirm');
-  if (m && !window.confirm(m)) e.preventDefault();
-});
+/* in-page confirmation dialog (replaces the browser's own pop-up) */
+(function () {
+  var box, titleEl, textEl, okBtn, noBtn, pending = null, lastFocus = null;
+  function build() {
+    box = document.createElement('div'); box.className = 'dlg'; box.hidden = true;
+    box.innerHTML = '<div class="dlg-scrim"></div><div class="dlg-card" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-x"><div class="dlg-ic" aria-hidden="true"></div><h3 id="dlg-t"></h3><p id="dlg-x"></p><div class="dlg-btns"><button type="button" class="btn ghost" data-no>Cancel</button><button type="button" class="btn" data-ok>Confirm</button></div></div>';
+    document.body.appendChild(box); titleEl = box.querySelector('h3'); textEl = box.querySelector('p'); okBtn = box.querySelector('[data-ok]'); noBtn = box.querySelector('[data-no]');
+    box.querySelector('.dlg-scrim').addEventListener('click', close); noBtn.addEventListener('click', close);
+    okBtn.addEventListener('click', function () { var p = pending; close(true); if (p) { p.form.__ok = true; try { p.form.requestSubmit(p.submitter || undefined); } catch (err) { p.form.submit(); } } });
+    document.addEventListener('keydown', function (e) {
+      if (box.hidden) return; if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Tab') { var f = [noBtn, okBtn], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + 2) % 2].focus(); }
+    });
+  }
+  function close(keep) { if (!box) return; box.hidden = true; document.body.classList.remove('dlg-open'); if (keep !== true) pending = null; if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {} }
+  function ask(form, submitter, msg) {
+    if (!box) build(); pending = { form: form, submitter: submitter }; lastFocus = document.activeElement;
+    var danger = /delete|remove|restrict|restore|permanently|cannot be undone|stop |disconnect|replace all/i.test(msg) || (submitter && /danger/.test(submitter.className));
+    var label = (submitter && submitter.textContent.trim()) || 'Confirm';
+    titleEl.textContent = danger ? 'Please confirm' : 'Are you sure?'; textEl.textContent = msg;
+    okBtn.textContent = label.length > 28 ? 'Confirm' : label; okBtn.className = 'btn' + (danger ? ' dlg-danger' : '');
+    box.querySelector('.dlg-ic').className = 'dlg-ic' + (danger ? ' danger' : ''); box.querySelector('.dlg-ic').textContent = danger ? '!' : '?';
+    box.hidden = false; document.body.classList.add('dlg-open'); okBtn.focus();
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target, m = f.getAttribute && f.getAttribute('data-confirm'); if (!m) return;
+    if (f.__ok) { f.__ok = false; return; }
+    e.preventDefault(); ask(f, e.submitter || null, m);
+  });
+})();
 document.addEventListener('change', function (e) {
   var t = e.target;
   if (t.type === 'file' && t.closest('.slot') && t.files && t.files[0] && /^image\//.test(t.files[0].type)) {
@@ -22,3 +48,17 @@ document.addEventListener('input', function (e) {
   var f = e.target.getAttribute && e.target.getAttribute('data-filter'); if (!f) return;
   var q = e.target.value.toLowerCase(); document.querySelectorAll(f + ' tbody tr').forEach(function (r) { r.style.display = r.textContent.toLowerCase().indexOf(q) > -1 ? '' : 'none'; });
 });
+
+/* eye icon on every password field (show / hide) */
+(function () {
+  var eye = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var eyeOff = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  function wrap(inp) {
+    if (inp.dataset.eye) return; inp.dataset.eye = '1';
+    var w = document.createElement('span'); w.className = 'pwwrap'; inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.setAttribute('aria-label', 'Show password'); b.title = 'Show / hide password'; b.innerHTML = eye; w.appendChild(b);
+    b.addEventListener('click', function () { var show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.innerHTML = show ? eyeOff : eye; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); inp.focus(); });
+  }
+  function init() { Array.prototype.forEach.call(document.querySelectorAll('input[type=password]'), wrap); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

@@ -139,3 +139,33 @@ document.addEventListener('input', function (e) {
     x.send(fd);
   });
 })();
+
+/* firewall self-test (Health check): sends harmless probes and reports which are refused */
+(function () {
+  var b = document.getElementById('fwtest'); if (!b) return; var out = document.getElementById('fwres');
+  function enc(v) { return 'b64:' + btoa(v); }
+  function csrf() { var i = document.querySelector('input[name=_t]'); return i ? i.value : ''; }
+  var T = [
+    ['Plain request', '?page=probe', { action: 'x' }],
+    ['Request to the Users page', '?page=users', { action: 'x' }],
+    ['…with a username field', '?page=users', { username: 'effy' }],
+    ['…with a role field', '?page=users', { role: 'editor' }],
+    ['…with a password (plain)', '?page=users', { password: 'Abc123xyz789' }],
+    ['…with a password (encoded)', '?page=users', { password: enc('Abc123xyz789'), _enc: '1' }],
+    ['…with the word user_add', '?page=users', { action: 'user_add' }],
+    ['Full "add user" form (encoded password)', '?page=users', { action: 'user_add', username: 'effy', password: enc('Abc123xyz789'), role: 'editor', _enc: '1', _t: csrf() }],
+    ['Same form, other field names', '?page=users', { a: 'user_add', u: 'effy', p: enc('Abc123xyz789'), r: 'editor', _enc: '1' }],
+    ['Same form, different page name', '?page=people', { action: 'user_add', username: 'effy', password: enc('Abc123xyz789'), role: 'editor', _enc: '1' }],
+    ['Password form on another page', '?page=account', { action: 'password', current: enc('Abc123xyz789'), new: enc('Abc123xyz7890'), _enc: '1' }]
+  ];
+  b.addEventListener('click', function () {
+    b.disabled = true; out.innerHTML = '<p class="muted small">Testing…</p>'; var rows = '', i = 0;
+    (function next() {
+      if (i >= T.length) { out.innerHTML = '<table><tr><th>Test</th><th>Result</th></tr>' + rows + '</table><p class="muted small">Send a screenshot of this table. A red line is what the firewall refuses.</p>'; b.disabled = false; return; }
+      var t = T[i++], body = new URLSearchParams(); body.set('_probe', '1'); Object.keys(t[2]).forEach(function (k) { body.set(k, t[2][k]); });
+      fetch(t[1], { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' }, body: body.toString() })
+        .then(function (r) { rows += '<tr><td>' + t[0] + '</td><td class="' + (r.status === 200 ? 'okc' : 'errc') + '">' + (r.status === 200 ? '✔ allowed' : '✖ refused (HTTP ' + r.status + ')') + '</td></tr>'; })
+        .catch(function () { rows += '<tr><td>' + t[0] + '</td><td class="errc">✖ no answer</td></tr>'; }).then(next);
+    })();
+  });
+})();

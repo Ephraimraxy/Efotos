@@ -54,6 +54,7 @@ if ($page === 'login') {
 if ($page === 'logout') { if ($post) { csrf_check(); audit('Signed out'); $_SESSION = []; session_destroy(); } redirect('?page=login'); }
 
 $user = require_login();
+if ($post && ($_POST['_probe'] ?? '') === '1') { header('Content-Type: application/json'); echo json_encode(['ok' => true, 'fields' => count($_POST)]); exit; } // firewall self-test: changes nothing
 if ($page === 'search') {
     header('Content-Type: application/json; charset=utf-8'); $q = trim((string)($_GET['q'] ?? '')); $isOwnerS = ($user['role'] ?? '') === 'owner'; $S0 = site(); $out = [];
     $nz = fn($t) => strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string)$t) ?: (string)$t); $toks = array_values(array_filter(preg_split('/[^a-z0-9@._-]+/', $nz($q)), fn($t) => strlen($t) > 1));
@@ -524,6 +525,7 @@ switch ($page) {
         ];
         echo '<h1>Health check</h1><p class="muted">Everything here should be green. If something is red, follow the hint.</p><div class="card"><table>'; foreach ($checks as [$n, $ok, $d, $hint]) echo '<tr><td class="' . ($ok ? 'okc' : 'errc') . '">' . ($ok ? '✔' : '✖') . '</td><td>' . h($n) . ($d ? ' <span class="muted small">' . h($d) . '</span>' : '') . ($ok ? '' : '<br><span class="small errc">' . h($hint) . '</span>') . '</td></tr>'; echo '</table><form method="post">' . csrf_field() . '<input type="hidden" name="action" value="fix_uploads"><button class="btn sm">Create / repair photos folder protection</button></form></div>';
         echo '<div class="card"><h3>Server limits</h3><p class="small">Upload limit: <b>' . fmt_bytes(upload_limit()) . '</b> · PHP ' . h(PHP_VERSION) . ' · Time zone ' . h(date_default_timezone_get()) . '</p></div>';
+        echo '<div class="card"><h3>Firewall test</h3><p class="muted small">If a save is refused with "406 Not Acceptable", your hosting firewall is blocking something. This sends harmless test requests (they change nothing) and shows which kind is blocked, so it can be fixed.</p><button type="button" class="btn sm" id="fwtest">Run firewall test</button><div id="fwres"></div></div>';
         break;
     default: $page = 'dashboard';
         $subs = read_submissions(); $week = count(array_filter($subs, fn($r) => strtotime($r['time'] ?? '0') > time() - 7 * 86400)); $on = maintenance_is_on(); $liveId = live_id();

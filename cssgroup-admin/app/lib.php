@@ -51,7 +51,10 @@ function csrf_check(): void {
 }
 function flash(string $msg, string $type = 'ok'): void { $_SESSION['flash'][] = [$type, $msg]; }
 function take_flash(): array { $f = $_SESSION['flash'] ?? []; unset($_SESSION['flash']); return $f; }
-function redirect(string $to): void { header('Location: ' . $to); exit; }
+function is_xhr(): bool { return strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest'; }
+function redirect(string $to): void { if (is_xhr()) { header('Content-Type: application/json; charset=utf-8'); echo json_encode(['redirect' => $to]); exit; } header('Location: ' . $to); exit; }
+/** Secrets are sent base64-encoded (marker _enc=1) so web-application firewalls on shared hosting do not mistake a password for an attack. */
+function decode_secrets(): void { if (($_POST['_enc'] ?? '') !== '1') return; foreach (['password', 'password2', 'current', 'new', 'pw', 'cptoken'] as $k) if (isset($_POST[$k]) && is_string($_POST[$k]) && str_starts_with($_POST[$k], 'b64:')) { $d = base64_decode(substr($_POST[$k], 4), true); if ($d !== false) $_POST[$k] = $d; } }
 
 /* ---------- rate limiting ---------- */
 function rl_count(string $key, int $window): int { $d = jread(DATA_DIR . '/ratelimit.json', []); $now = time(); $a = array_values(array_filter($d[$key] ?? [], fn($t) => $now - $t < $window)); return count($a); }

@@ -90,3 +90,52 @@ document.addEventListener('input', function (e) {
     if (((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) && !document.querySelector('.dlg:not([hidden])')) { e.preventDefault(); inp.focus(); inp.select(); }
   });
 })();
+
+/* live feedback: every save / upload / install / delete shows progress (and a clear error) instead of a silent wait */
+(function () {
+  var VERB = { site_live: 'Switching the website…', site_add: 'Uploading and adding the website…', site_replace: 'Uploading and replacing the files…', site_delete: 'Deleting the website…', site_register: 'Registering the website…', site_rename: 'Saving the name…', preview: 'Starting the preview…', preview_end: 'Ending the preview…',
+    update_apply: 'Installing the update…', update_restore: 'Restoring the previous version…', email_add: 'Creating the email account…', email_delete: 'Deleting the email account…', email_pass: 'Changing the password…', email_quota: 'Updating the mailbox size…', email_login: 'Updating sign-in access…', email_incoming: 'Updating incoming mail…', email_connect: 'Connecting to cPanel…', email_disconnect: 'Disconnecting…',
+    user_add: 'Creating the user…', user_delete: 'Removing the user…', maintenance: 'Changing the website mode…', logout: 'Signing out…', password: 'Changing your password…' };
+  var AFTER = { update_apply: 'Checking the files, making a backup and installing…', site_add: 'Unpacking the website on the server…', site_replace: 'Unpacking the new files on the server…', update_restore: 'Putting the old files back…' };
+  var SECRETS = ['password', 'password2', 'current', 'new', 'pw', 'cptoken'];
+  var ov, titleEl, subEl, barEl, fillEl, pctEl, btnEl, icEl, timer = null, t0 = 0, xhrCur = null;
+  function build() {
+    ov = document.createElement('div'); ov.className = 'dlg live'; ov.hidden = true;
+    ov.innerHTML = '<div class="dlg-scrim"></div><div class="dlg-card" role="alertdialog" aria-live="polite"><div class="dlg-ic spin" aria-hidden="true"></div><h3></h3><p class="lv-sub"></p><div class="lv-bar" hidden><i></i></div><div class="lv-pct" hidden></div><div class="dlg-btns"><button type="button" class="btn ghost" hidden>Cancel</button></div></div>';
+    document.body.appendChild(ov); titleEl = ov.querySelector('h3'); subEl = ov.querySelector('.lv-sub'); barEl = ov.querySelector('.lv-bar'); fillEl = barEl.firstChild; pctEl = ov.querySelector('.lv-pct'); btnEl = ov.querySelector('.btn'); icEl = ov.querySelector('.dlg-ic');
+  }
+  function show(title, sub, mode) { if (!ov) build(); ov.hidden = false; document.body.classList.add('dlg-open'); titleEl.textContent = title; subEl.textContent = sub || ''; icEl.className = 'dlg-ic ' + (mode || 'spin'); icEl.textContent = mode === 'ok' ? '✓' : (mode === 'err' ? '!' : ''); }
+  function hide() { if (ov) ov.hidden = true; document.body.classList.remove('dlg-open'); clearInterval(timer); }
+  function fmt(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function fail(title, msg) { clearInterval(timer); show(title, msg, 'err'); barEl.hidden = true; pctEl.hidden = true; btnEl.hidden = false; btnEl.textContent = 'Close'; btnEl.onclick = hide; }
+  function b64(v) { try { return 'b64:' + btoa(unescape(encodeURIComponent(v))); } catch (e) { return v; } }
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (e.defaultPrevented || !f || (f.method || '').toLowerCase() !== 'post' || f.hasAttribute('data-nolive')) return;
+    var fd = new FormData(f), sub = e.submitter; if (sub && sub.name) fd.append(sub.name, sub.value);
+    var act = fd.get('action') || (sub && sub.name === 'action' ? sub.value : '') || '', files = [], total = 0;
+    f.querySelectorAll('input[type=file]').forEach(function (i) { if (i.files) for (var k = 0; k < i.files.length; k++) { files.push(i.files[k]); total += i.files[k].size; } });
+    var lim = parseInt(document.body.getAttribute('data-limit') || '0', 10);
+    e.preventDefault(); if (!ov) build();
+    if (files.length && lim && total > lim) { fail('File is too big for this server', 'You chose ' + fmt(total) + ' but this server accepts up to ' + fmt(lim) + ' per upload. Raise the limit in cPanel → MultiPHP INI Editor (upload_max_filesize and post_max_size), or choose a smaller file.'); return; }
+    SECRETS.forEach(function (k) { if (fd.has(k) && typeof fd.get(k) === 'string' && fd.get(k) !== '') fd.set(k, b64(fd.get(k))); }); fd.set('_enc', '1');
+    var verb = VERB[act] || (files.length ? 'Uploading…' : 'Saving…');
+    show(verb, files.length ? files.map(function (x) { return x.name; }).join(', ').slice(0, 80) + ' (' + fmt(total) + ')' : 'Please wait…', 'spin');
+    barEl.hidden = !files.length; pctEl.hidden = !files.length; fillEl.style.width = '0%'; barEl.className = 'lv-bar'; btnEl.hidden = !files.length; btnEl.textContent = 'Cancel';
+    t0 = Date.now(); clearInterval(timer); var phase = 'send';
+    timer = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); if (phase === 'wait') subEl.textContent = (AFTER[act] || 'Saving on the server…') + ' ' + s + 's'; else if (!files.length) subEl.textContent = 'Please wait… ' + s + 's'; }, 500);
+    var x = new XMLHttpRequest(); xhrCur = x; x.open('POST', f.getAttribute('action') || location.href); x.setRequestHeader('X-Requested-With', 'XMLHttpRequest'); x.setRequestHeader('Accept', 'application/json, text/html');
+    btnEl.onclick = function () { x.abort(); hide(); };
+    x.upload.onprogress = function (ev) { if (!ev.lengthComputable) return; var pc = Math.round(ev.loaded / ev.total * 100); fillEl.style.width = pc + '%'; pctEl.textContent = pc + '%  ·  ' + fmt(ev.loaded) + ' of ' + fmt(ev.total); };
+    x.upload.onload = function () { phase = 'wait'; if (files.length) { fillEl.style.width = '100%'; barEl.className = 'lv-bar busy'; pctEl.textContent = 'Upload complete'; btnEl.hidden = true; } };
+    x.onerror = function () { fail('Connection problem', 'The request did not reach the server (network error). Nothing was confirmed. Check your internet and try again.'); };
+    x.ontimeout = x.onerror;
+    x.onload = function () {
+      clearInterval(timer); var ct = x.getResponseHeader('Content-Type') || '';
+      if (x.status >= 200 && x.status < 300 && /json/.test(ct)) { var j = {}; try { j = JSON.parse(x.responseText); } catch (er) { } if (j.redirect) { show('Done', 'Loading the result…', 'ok'); barEl.hidden = true; pctEl.hidden = true; btnEl.hidden = true; setTimeout(function () { location.href = j.redirect; }, 350); return; } }
+      if (x.status >= 200 && x.status < 300 && /html/.test(ct) && x.responseText.indexOf('<html') > -1) { document.open(); document.write(x.responseText); document.close(); return; }
+      var code = x.status, why = code === 406 || code === 403 ? 'The hosting firewall refused this request (HTTP ' + code + ', "Not Acceptable"). This comes from the server\'s security filter, not from the admin. Nothing was changed. Try again, avoid unusual symbols in what you typed, or ask your host to allow it.' : code === 413 ? 'The file is larger than the server allows (HTTP 413). Raise the upload limit in cPanel → MultiPHP INI Editor, or choose a smaller file.' : code >= 500 ? 'The server had an error (HTTP ' + code + '). Nothing was confirmed. Open Health check, or try again in a minute.' : 'The server answered with HTTP ' + code + '. Nothing was confirmed.';
+      fail('That did not go through', why);
+    };
+    x.send(fd);
+  });
+})();

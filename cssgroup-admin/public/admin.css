@@ -97,3 +97,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10p
 .gs-g{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--m);font-weight:700;padding:10px 10px 4px}.gs-r{display:block;text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:10px}.gs-r:hover,.gs-r.cur{background:#eef7f1}.gs-r b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs-r span{display:block;font-size:12.5px;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs-none{padding:18px;text-align:center;color:var(--m)}
 @media(max-width:900px){.gs{flex:1}.gs kbd{display:none}.topbar .pill{display:none}}
 .gs input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
+
+/* live progress */
+.dlg-ic.spin{border:4px solid #d7ebdd;border-top-color:var(--g);background:none;animation:lspin .8s linear infinite}.dlg-ic.ok{background:#e4f6ea;color:var(--g2)}@keyframes lspin{to{transform:rotate(360deg)}}
+.lv-sub{min-height:1.4em}.lv-bar{height:10px;border-radius:99px;background:#e6efe8;overflow:hidden;margin:2px 0 8px}.lv-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),#5ed08a);border-radius:99px;transition:width .15s}
+.lv-bar.busy i{width:35%!important;animation:lbusy 1.1s ease-in-out infinite alternate}@keyframes lbusy{from{margin-left:0}to{margin-left:65%}}.lv-pct{font-size:13px;color:var(--m);margin-bottom:12px}

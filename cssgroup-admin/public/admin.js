@@ -39,8 +39,8 @@ document.addEventListener('change', function (e) {
 /* password generator + table filter (external file: the strict CSP forbids inline scripts) */
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-gen]'); if (!b) return;
-  var inp = b.parentNode.querySelector('input[name=pw]') || b.previousElementSibling; if (!inp) return;
-  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*-_', a = new Uint32Array(16), out = '';
+  var inp = b.parentNode.querySelector('input[name=pw], input[name=password]') || b.previousElementSibling; if (!inp) return;
+  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', a = new Uint32Array(18), out = '';
   (window.crypto || window.msCrypto).getRandomValues(a); for (var i = 0; i < a.length; i++) out += chars[a[i] % chars.length];
   inp.value = out; inp.type = 'text';
 });
@@ -133,7 +133,7 @@ document.addEventListener('input', function (e) {
       clearInterval(timer); var ct = x.getResponseHeader('Content-Type') || '';
       if (x.status >= 200 && x.status < 300 && /json/.test(ct)) { var j = {}; try { j = JSON.parse(x.responseText); } catch (er) { } if (j.redirect) { show('Done', 'Loading the result…', 'ok'); barEl.hidden = true; pctEl.hidden = true; btnEl.hidden = true; setTimeout(function () { location.href = j.redirect; }, 350); return; } }
       if (x.status >= 200 && x.status < 300 && /html/.test(ct) && x.responseText.indexOf('<html') > -1) { document.open(); document.write(x.responseText); document.close(); return; }
-      var code = x.status, why = code === 406 || code === 403 ? 'The hosting firewall refused this request (HTTP ' + code + ', "Not Acceptable"). This comes from the server\'s security filter, not from the admin. Nothing was changed. Try again, avoid unusual symbols in what you typed, or ask your host to allow it.' : code === 413 ? 'The file is larger than the server allows (HTTP 413). Raise the upload limit in cPanel → MultiPHP INI Editor, or choose a smaller file.' : code >= 500 ? 'The server had an error (HTTP ' + code + '). Nothing was confirmed. Open Health check, or try again in a minute.' : 'The server answered with HTTP ' + code + '. Nothing was confirmed.';
+      var code = x.status, why = code === 406 || code === 403 ? 'The hosting firewall refused this request (HTTP ' + code + ', "Not Acceptable"). This comes from the server\'s security filter, not from the admin. The change may not have been saved: check the list, then try again. Use Health check → Firewall test to find what is refused.' : code === 413 ? 'The file is larger than the server allows (HTTP 413). Raise the upload limit in cPanel → MultiPHP INI Editor, or choose a smaller file.' : code >= 500 ? 'The server had an error (HTTP ' + code + '). Nothing was confirmed. Open Health check, or try again in a minute.' : 'The server answered with HTTP ' + code + '. Nothing was confirmed.';
       fail('That did not go through', why);
     };
     x.send(fd);
@@ -164,6 +164,24 @@ document.addEventListener('input', function (e) {
       if (i >= T.length) { out.innerHTML = '<table><tr><th>Test</th><th>Result</th></tr>' + rows + '</table><p class="muted small">Send a screenshot of this table. A red line is what the firewall refuses.</p>'; b.disabled = false; return; }
       var t = T[i++], body = new URLSearchParams(); body.set('_probe', '1'); Object.keys(t[2]).forEach(function (k) { body.set(k, t[2][k]); });
       fetch(t[1], { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' }, body: body.toString() })
+        .then(function (r) { rows += '<tr><td>' + t[0] + '</td><td class="' + (r.status === 200 ? 'okc' : 'errc') + '">' + (r.status === 200 ? '✔ allowed' : '✖ refused (HTTP ' + r.status + ')') + '</td></tr>'; })
+        .catch(function () { rows += '<tr><td>' + t[0] + '</td><td class="errc">✖ no answer</td></tr>'; }).then(next);
+    })();
+  });
+})();
+
+/* firewall test with the person's real values */
+(function () {
+  var b = document.getElementById('fwreal'); if (!b) return; var out = document.getElementById('fwres2');
+  function enc(v) { try { return 'b64:' + btoa(unescape(encodeURIComponent(v))); } catch (e) { return v; } }
+  b.addEventListener('click', function () {
+    var u = document.getElementById('fwu').value, p = document.getElementById('fwp').value; if (!u && !p) { out.innerHTML = '<p class="errc small">Type the username and/or password first.</p>'; return; }
+    var T = [['Username only', { username: u }], ['Password only (plain)', { password: p }], ['Password only (encoded)', { password: enc(p), _enc: '1' }], ['Username + password (encoded) + role', { action: 'user_add', username: u, password: enc(p), role: 'editor', _enc: '1' }], ['Username + password (plain) + role', { action: 'user_add', username: u, password: p, role: 'editor' }]];
+    b.disabled = true; out.innerHTML = '<p class="muted small">Testing…</p>'; var rows = '', i = 0;
+    (function next() {
+      if (i >= T.length) { out.innerHTML = '<table><tr><th>Test (your values)</th><th>Result</th></tr>' + rows + '</table>'; b.disabled = false; return; }
+      var t = T[i++], body = new URLSearchParams(); body.set('_probe', '1'); Object.keys(t[1]).forEach(function (k) { body.set(k, t[1][k]); });
+      fetch('?page=users', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' }, body: body.toString() })
         .then(function (r) { rows += '<tr><td>' + t[0] + '</td><td class="' + (r.status === 200 ? 'okc' : 'errc') + '">' + (r.status === 200 ? '✔ allowed' : '✖ refused (HTTP ' + r.status + ')') + '</td></tr>'; })
         .catch(function () { rows += '<tr><td>' + t[0] + '</td><td class="errc">✖ no answer</td></tr>'; }).then(next);
     })();

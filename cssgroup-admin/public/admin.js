@@ -134,7 +134,7 @@ document.addEventListener('input', function (e) {
       if (x.status >= 200 && x.status < 300 && /json/.test(ct)) { var j = {}; try { j = JSON.parse(x.responseText); } catch (er) { } if (j.redirect) { show('Done', 'Loading the result…', 'ok'); barEl.hidden = true; pctEl.hidden = true; btnEl.hidden = true; setTimeout(function () { location.href = j.redirect; }, 350); return; } }
       if (x.status >= 200 && x.status < 300 && /html/.test(ct) && x.responseText.indexOf('<html') > -1) { document.open(); document.write(x.responseText); document.close(); return; }
       var code = x.status, why = code === 406 || code === 403 ? 'The hosting firewall refused this request (HTTP ' + code + ', "Not Acceptable"). This comes from the server\'s security filter, not from the admin. The change may not have been saved: check the list, then try again. Use Health check → Firewall test to find what is refused.' : code === 413 ? 'The file is larger than the server allows (HTTP 413). Raise the upload limit in cPanel → MultiPHP INI Editor, or choose a smaller file.' : code >= 500 ? 'The server had an error (HTTP ' + code + '). Nothing was confirmed. Open Health check, or try again in a minute.' : 'The server answered with HTTP ' + code + '. Nothing was confirmed.';
-      fail('That did not go through', why);
+      var snip = (x.responseText || '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140); fail('That did not go through', why + (snip ? '  [Server said: "' + snip + '" · ' + (x.getResponseHeader('Server') || 'server') + ']' : ''));
     };
     x.send(fd);
   });
@@ -185,5 +185,30 @@ document.addEventListener('input', function (e) {
         .then(function (r) { rows += '<tr><td>' + t[0] + '</td><td class="' + (r.status === 200 ? 'okc' : 'errc') + '">' + (r.status === 200 ? '✔ allowed' : '✖ refused (HTTP ' + r.status + ')') + '</td></tr>'; })
         .catch(function () { rows += '<tr><td>' + t[0] + '</td><td class="errc">✖ no answer</td></tr>'; }).then(next);
     })();
+  });
+})();
+
+/* real-save test: creates and removes a temporary user, shows what answers if it is refused */
+(function () {
+  var b = document.getElementById('fwlive'); if (!b) return; var out = document.getElementById('fwres3');
+  function rnd(n) { var c = 'abcdefghijkmnpqrstuvwxyz23456789', a = new Uint32Array(n), o = ''; crypto.getRandomValues(a); for (var i = 0; i < n; i++) o += c[a[i] % c.length]; return o; }
+  function csrf() { var i = document.querySelector('input[name=_t]'); return i ? i.value : ''; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function post(kind, fields) {
+    var body, hdr = { 'X-Requested-With': 'XMLHttpRequest' };
+    if (kind === 'multipart') { body = new FormData(); Object.keys(fields).forEach(function (k) { body.append(k, fields[k]); }); } else { body = new URLSearchParams(fields).toString(); hdr['Content-Type'] = 'application/x-www-form-urlencoded'; }
+    return fetch('?page=users', { method: 'POST', credentials: 'same-origin', headers: hdr, body: body }).then(function (r) { return r.text().then(function (t) { return { st: r.status, ct: r.headers.get('content-type') || '', srv: r.headers.get('server') || '', t: t }; }); }).catch(function () { return { st: 0, ct: '', srv: '', t: 'no answer' }; });
+  }
+  function line(label, r) { var ok = r.st === 200 && /json/.test(r.ct); return '<tr><td>' + esc(label) + '</td><td class="' + (ok ? 'okc' : 'errc') + '">' + (ok ? '✔ HTTP 200' : '✖ HTTP ' + r.st) + '</td><td class="small muted">' + esc(r.t.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110)) + (r.srv ? ' · ' + esc(r.srv) : '') + '</td></tr>'; }
+  b.addEventListener('click', function () {
+    b.disabled = true; out.innerHTML = '<p class="muted small">Testing…</p>'; var rows = '';
+    function round(kind, done) {
+      var u = 'fwtmp' + rnd(5), pw = rnd(18);
+      post(kind, { action: 'user_add', username: u, password: 'b64:' + btoa(pw), role: 'editor', _enc: '1', _t: csrf() }).then(function (r) {
+        rows += line('Add temporary user (' + kind + ')', r);
+        if (r.st === 200) post(kind, { action: 'user_remove', username: u, _t: csrf() }).then(function (r2) { rows += line('Remove it again (' + kind + ')', r2); done(); }); else done();
+      });
+    }
+    round('form', function () { round('multipart', function () { out.innerHTML = '<table><tr><th>Step</th><th>Result</th><th>Server answer</th></tr>' + rows + '</table><p class="muted small">Send a screenshot of this table.</p>'; b.disabled = false; }); });
   });
 })();

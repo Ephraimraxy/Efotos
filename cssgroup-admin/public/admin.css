@@ -89,3 +89,11 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10p
 .dlg-card h3{margin:0 0 6px;font-size:19px}.dlg-card p{margin:0 0 20px;color:var(--m);line-height:1.5;word-break:break-word}.dlg-btns{display:flex;gap:10px;justify-content:center}.dlg-btns .btn{margin:0;min-width:120px}
 .btn.dlg-danger{background:linear-gradient(180deg,#d6483a,var(--err));box-shadow:0 4px 12px rgba(192,57,43,.3)}.btn.dlg-danger:hover{background:#a93226}body.dlg-open{overflow:hidden}
 @keyframes dfade{from{opacity:0}}@keyframes dpop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+
+/* admin search */
+.gs{position:relative;flex:0 1 380px;min-width:0}.gs input{margin:0;padding:9px 40px 9px 38px;border-radius:99px;background:#fff;font-size:14px}.gs-ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--m);display:grid;pointer-events:none}.gs-ic .ic{width:18px;height:18px}
+.gs kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:600 11px/1 inherit;border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--m);background:#f6faf7;pointer-events:none}.gs input:focus~kbd{display:none}
+.gs-res{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(10,50,25,.22);max-height:70vh;overflow:auto;padding:8px;min-width:min(440px,92vw);z-index:60}.gs-res[hidden]{display:none}
+.gs-g{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--m);font-weight:700;padding:10px 10px 4px}.gs-r{display:block;text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:10px}.gs-r:hover,.gs-r.cur{background:#eef7f1}.gs-r b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs-r span{display:block;font-size:12.5px;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs-none{padding:18px;text-align:center;color:var(--m)}
+@media(max-width:900px){.gs{flex:1}.gs kbd{display:none}.topbar .pill{display:none}}
+.gs input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}

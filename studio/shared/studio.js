@@ -16,6 +16,7 @@
   function accent(d) { Object.keys(d).forEach(function (k) { cur[k] = d[k]; }); var bg = cur.bg || '#ffffff', c2 = cur.c2 || '#000000', c1 = cur.c1 || '#000000'; root.style.setProperty('--ac', cr(c2, bg) >= 3 ? c2 : (cr(c1, bg) >= 3 ? c1 : (cur.ink || '#111111'))); }
   function design(d) {
     if (!d) return; var st = root.style; accent(d);
+    if (d.bg || d.alt) { var bgc = d.bg || cur.bg || '#ffffff'; st.setProperty('--card', lum(bgc) < .2 ? (d.alt || cur.alt || '#16342d') : '#ffffff'); }
     if (d.c1) st.setProperty('--on1', on(d.c1)); if (d.c2) st.setProperty('--on2', on(d.c2));
     Object.keys(VARS).forEach(function (k) { if (d[k]) st.setProperty(VARS[k], d[k]); });
     if (d.radius != null && d.radius !== '') st.setProperty('--r', parseInt(d.radius, 10) + 'px');

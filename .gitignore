@@ -124,3 +124,5 @@ cssgroup-admin.zip
 cssgroup-install.zip
 cssgroup-admin/data/cpanel.json
 cssgroup-admin-update.zip
+studio/dist/
+studio/cache/

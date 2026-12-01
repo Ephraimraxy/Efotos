@@ -1,0 +1,9 @@
+/* Studio additions to the shared base */
+:root{--dark:#111827;--rb:999px}
+.btn{border-radius:var(--rb)}
+.card,.box{border-radius:var(--r)}
+[data-t].custom{white-space:pre-line}
+[hidden]{display:none!important}
+.logo .lg{height:44px;width:auto;max-width:190px;object-fit:contain;display:block}
+.logo.has-img .logo-txt,.logo.has-img i{display:none}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}

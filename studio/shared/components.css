@@ -102,3 +102,4 @@ h1,h2,h3,h4{color:inherit}
 /* readable text on any accent colour (--on1/--on2 are set from the palette) */
 .btn{color:var(--on2,#fff)}.btn.c1{color:var(--on1,#fff)}.btn.light{color:var(--dark)}.btn.line:not(.light){color:inherit}.h-angle .btn:not(.line){color:var(--on1,#fff)}.hd-cta,.navcta .btn{color:var(--on2,#fff)}.hv-pill .hd-cta{color:var(--on1,#fff)}
 .abb,.stp .num,.checks svg,.hd .logo i{color:var(--on2,#fff)}.tabs-nav button[aria-selected=true],.chips button.on{color:var(--on1,#fff)}
+.hangle{color:var(--on2,var(--dark))}.hangle .pre{background:rgba(127,127,127,.22);color:inherit}.h-angle .btn.line{color:var(--on2,var(--dark));border-color:currentColor}.hangle p{opacity:.92}

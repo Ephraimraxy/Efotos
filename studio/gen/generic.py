@@ -27,7 +27,7 @@ def build(sp):
      'stats': lambda: stats_band('stats', 'Numbers', sp['stats']),
      'steps': lambda: steps('proc', 'How it works', sp['steps'], 'HOW IT WORKS', sp['steps_title']),
      'projects': lambda: projects('pj', 'Projects', pj[:6], sp['cats'], sp.get('pj_small', 'OUR WORK'), sp['pj_title'], sp.get('pj_sub', '')),
-     'tms': lambda: testimonials('tm', 'Reviews', [(q, n, r, f'av_{i}') for i, (q, n, r) in enumerate(TM)], 'REVIEWS', sp.get('tm_title', 'What our customers say')),
+     'tms': lambda: testimonials('tm', 'Reviews', [(t[0], t[1], t[2], f'av_{i}') for i, t in enumerate(TM)], 'REVIEWS', sp.get('tm_title', 'What our customers say')),
      'cta': lambda: cta('cta', 'Call to action', sp['cta_title'], sp['cta_text'], (sp['cta'], 'contact.html'), ('Call us', 'tel:'), 'banner'),
      'faq': lambda: faq('faq', 'Questions', sp['faq'], 'FAQ', 'Questions we hear most'),
      'logos': lambda: logos('logos', 'Partners', sp.get('logos', ['NORTHGATE', 'Urban Core', 'METROLINE', 'Cedar & Co', 'ALTUS', 'Bluepeak']), sp.get('logos_title', 'Trusted by customers and partners')),

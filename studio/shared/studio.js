@@ -11,8 +11,11 @@
   var BTN = { solid: '8px', pill: '999px', square: '0px' };
   function lum(h) { h = String(h || '').replace('#', ''); if (h.length !== 6) return 0; var c = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
   function on(h) { return lum(h) > .42 ? '#10131a' : '#ffffff'; }
+  function cr(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+  var cur = {};
+  function accent(d) { Object.keys(d).forEach(function (k) { cur[k] = d[k]; }); var bg = cur.bg || '#ffffff', c2 = cur.c2 || '#000000', c1 = cur.c1 || '#000000'; root.style.setProperty('--ac', cr(c2, bg) >= 3 ? c2 : (cr(c1, bg) >= 3 ? c1 : (cur.ink || '#111111'))); }
   function design(d) {
-    if (!d) return; var st = root.style;
+    if (!d) return; var st = root.style; accent(d);
     if (d.c1) st.setProperty('--on1', on(d.c1)); if (d.c2) st.setProperty('--on2', on(d.c2));
     Object.keys(VARS).forEach(function (k) { if (d[k]) st.setProperty(VARS[k], d[k]); });
     if (d.radius != null && d.radius !== '') st.setProperty('--r', parseInt(d.radius, 10) + 'px');

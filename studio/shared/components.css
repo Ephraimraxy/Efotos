@@ -103,3 +103,5 @@ h1,h2,h3,h4{color:inherit}
 .btn{color:var(--on2,#fff)}.btn.c1{color:var(--on1,#fff)}.btn.light{color:var(--dark)}.btn.line:not(.light){color:inherit}.h-angle .btn:not(.line){color:var(--on1,#fff)}.hd-cta,.navcta .btn{color:var(--on2,#fff)}.hv-pill .hd-cta{color:var(--on1,#fff)}
 .abb,.stp .num,.checks svg,.hd .logo i{color:var(--on2,#fff)}.tabs-nav button[aria-selected=true],.chips button.on{color:var(--on1,#fff)}
 .hangle{color:var(--on2,var(--dark))}.hangle .pre{background:rgba(127,127,127,.22);color:inherit}.h-angle .btn.line{color:var(--on2,var(--dark));border-color:currentColor}.hangle p{opacity:.92}
+/* accent used for small text on the page background (switches to the main colour when the accent is too light) */
+.sh small,.abtx small{color:var(--ac,var(--c2))}.h-split .pre,.h-center .pre{color:var(--ink);background:color-mix(in srgb,var(--c2) 30%,transparent)}.hv-solid .logo i,.hv-strip .logo i{color:var(--on2,#fff)}

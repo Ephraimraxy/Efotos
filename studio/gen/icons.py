@@ -68,6 +68,7 @@ def ico(name, size=18):
      'flame': '<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-2 2-3 3-3 5-1-1-2-2-2-4-2 3-5 5-5 8a7 7 0 0 0 7 7z"/>',
      'scissors': '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.100 15.900M14.500 14.500 20 20M8.100 8.100 12 12"/>',
      'wind': '<path d="M9.600 4.600A2 2 0 1 1 11 8H2M12.600 19.400A2 2 0 1 0 14 16H2M17.700 7.700A2.500 2.500 0 1 1 19.500 12H2"/>',
+     'boat': '<path d="M3 17h18l-2 4H5zM12 3v10M12 3l6 8h-6M12 5 7 11h5"/>',
      'gp': '<path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="10"/>',
     }
     return f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{P.get(name, "")}</svg>'

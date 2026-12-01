@@ -305,3 +305,11 @@ def make_default_favicons(d, brand, color):
     for n, sz in (('favicon-16x16.png', 16), ('favicon-32x32.png', 32), ('favicon-48x48.png', 48), ('icon-192.png', 192), ('icon-512.png', 512)): im.resize((sz, sz), Image.LANCZOS).save(os.path.join(d, n))
     bg = Image.new('RGBA', (180, 180), color); bg.alpha_composite(im.resize((180, 180), Image.LANCZOS)); bg.convert('RGB').save(os.path.join(d, 'apple-touch-icon.png'))
     im.resize((48, 48), Image.LANCZOS).save(os.path.join(d, 'favicon.ico'), format='ICO', sizes=[(16, 16), (32, 32), (48, 48)])
+
+# ---------- extra components (vehicles, booking cards) ----------
+def fleet(p, name, items, small='', title='', sub='', cols=3, L='Vehicle'):
+    """items: (media_key, title, spec, price, unit)"""
+    cs = ''.join(f'<div class="vh reveal">{M(k, f"{L} {i+1} photo", "vhimg")}<div class="vhb"><h3>{T(f"{p}_{i}_t", t, "span", f"{L} {i+1} name")}</h3><p>{T(f"{p}_{i}_s", sp, "span", f"{L} {i+1} details")}</p><div class="vhp"><b>{T(f"{p}_{i}_p", pr, "span", f"{L} {i+1} price")}</b><span>{T(f"{p}_{i}_u", un, "span", f"{L} {i+1} price unit")}</span>{btn(f"{p}_{i}_b", "Book", "contact.html", "c1 sm", False, f"{L} {i+1} button")}</div></div></div>' for i, (k, t, sp, pr, un) in enumerate(items))
+    return sec(p, name, (head(p, small, title, sub, L=L) if title else '') + f'<div class="vhg c{cols}">{cs}</div>')
+def search_card(p, title, fields, btnt, kind='booking', ok='Thank you! We will confirm your request shortly.'):
+    return f'<div class="sbox reveal"><h3>{T(p+"_bt", title, "span", "Booking box heading")}</h3>{form_html(kind, fields, btnt, ok)}</div>'

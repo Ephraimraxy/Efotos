@@ -9,8 +9,11 @@
   function loadFont(name) { if (!name || !FONTS[name] || document.querySelector('link[data-sf="' + name + '"]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-sf', name); l.href = 'https://fonts.googleapis.com/css2?family=' + FONTS[name] + '&display=swap'; document.head.appendChild(l); }
   var VARS = { c1: '--c1', c2: '--c2', ink: '--ink', muted: '--muted', bg: '--bg', alt: '--alt', dark: '--dark' };
   var BTN = { solid: '8px', pill: '999px', square: '0px' };
+  function lum(h) { h = String(h || '').replace('#', ''); if (h.length !== 6) return 0; var c = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+  function on(h) { return lum(h) > .42 ? '#10131a' : '#ffffff'; }
   function design(d) {
     if (!d) return; var st = root.style;
+    if (d.c1) st.setProperty('--on1', on(d.c1)); if (d.c2) st.setProperty('--on2', on(d.c2));
     Object.keys(VARS).forEach(function (k) { if (d[k]) st.setProperty(VARS[k], d[k]); });
     if (d.radius != null && d.radius !== '') st.setProperty('--r', parseInt(d.radius, 10) + 'px');
     if (d.btn && BTN[d.btn] != null) st.setProperty('--rb', BTN[d.btn]);

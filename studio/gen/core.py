@@ -191,7 +191,9 @@ class Site:
             for ck, fn in ex.map(s._fetch, s.jobs): shutil.copy(ck, os.path.join(d, fn))
         for f in ('base.css', 'components.css', 'studio.css', 'engine.js', 'fx.js', 'fx.css', 'fx-pack.js', 'fx-pack.css', 'fx-pack2.js', 'fx-pack2.css', 'pjax.js', 'studio.js'): shutil.copy(os.path.join(SHARED, f), d)
         c = s.design
-        theme = f":root{{--c1:{c['c1']};--c2:{c['c2']};--dark:{c['dark']};--ink:{c['ink']};--muted:{c['muted']};--bg:{c['bg']};--alt:{c['alt']};--hf:'{c['hf']}',system-ui,sans-serif;--bf:'{c['bf']}',system-ui,sans-serif;--r:{c['radius']}px;--rb:{ {'pill':'999px','solid':'8px','square':'0px'}[c['btn']] }}}\n" + s.attrs.get('css', '')
+        def _on(h):
+            h = h.lstrip('#'); v = [int(h[i:i+2], 16) / 255 for i in (0, 2, 4)]; v = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in v]; return '#10131a' if .2126 * v[0] + .7152 * v[1] + .0722 * v[2] > .42 else '#ffffff'
+        theme = f":root{{--on1:{_on(c['c1'])};--on2:{_on(c['c2'])};--c1:{c['c1']};--c2:{c['c2']};--dark:{c['dark']};--ink:{c['ink']};--muted:{c['muted']};--bg:{c['bg']};--alt:{c['alt']};--hf:'{c['hf']}',system-ui,sans-serif;--bf:'{c['bf']}',system-ui,sans-serif;--r:{c['radius']}px;--rb:{ {'pill':'999px','solid':'8px','square':'0px'}[c['btn']] }}}\n" + s.attrs.get('css', '')
         open(d + '/theme.css', 'w').write(theme)
         fonts = sorted({c['hf'], c['bf']}); furl = 'https://fonts.googleapis.com/css2?' + '&'.join('family=' + f.replace(' ', '+') + ':wght@400;500;600;700;800' for f in fonts) + '&display=swap'
         body_attr = f' data-hd="{s.hd}"'

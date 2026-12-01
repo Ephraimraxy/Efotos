@@ -99,3 +99,6 @@ h1,h2,h3,h4{color:inherit}
 .sbox .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px;align-items:end}.sbox .f .row2{display:contents}.sbox .f label{margin-bottom:0}.sbox .f .btn{height:50px;margin-bottom:0}.sbox .form-msg{grid-column:1/-1}.sbox .f textarea{display:none}
 .h-split .sbox,.h-full .sbox{margin-top:26px}
 @media(max-width:1000px){.vhg.c3,.vhg.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.vhg{grid-template-columns:minmax(0,1fr)!important}.sbox .f{grid-template-columns:1fr}}
+/* readable text on any accent colour (--on1/--on2 are set from the palette) */
+.btn{color:var(--on2,#fff)}.btn.c1{color:var(--on1,#fff)}.btn.light{color:var(--dark)}.btn.line:not(.light){color:inherit}.h-angle .btn:not(.line){color:var(--on1,#fff)}.hd-cta,.navcta .btn{color:var(--on2,#fff)}.hv-pill .hd-cta{color:var(--on1,#fff)}
+.abb,.stp .num,.checks svg,.hd .logo i{color:var(--on2,#fff)}.tabs-nav button[aria-selected=true],.chips button.on{color:var(--on1,#fff)}

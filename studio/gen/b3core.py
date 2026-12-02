@@ -84,9 +84,11 @@ PROF = {
 }
 for k in ('STEPS',):
     pass
-def pick(prof, k, n):
+def pick(prof, k, n, primary=False):
     pl = []
-    for nm in PROF[prof]['pools']: pl += POOLS[nm]
+    names = PROF[prof]['pools']
+    if primary: names = names[:1] if len(POOLS[names[0]]) >= 5 else names[:2]
+    for nm in names: pl += POOLS[nm]
     return pl[(k + n) % len(pl)]
 def S_(prof, slug, brand, pal, font, hd, icon, kind, pre, title, text, tag=None, b1=None, b2=None, body='Inter', svc=0, why=0, ctitle=None, ctext=None, abt=None, abx=None, ftcta=None, btn='pill', radius='18', dk=False, **over):
     p = PROF[prof]; k = sum(ord(c) for c in slug); c1, c2, dark = pal[:3]
@@ -103,7 +105,7 @@ def S_(prof, slug, brand, pal, font, hd, icon, kind, pre, title, text, tag=None,
     elif over.get('box'): hero.update(box=over.pop('box'), fields=HS, boxbtn='Send request')
     over.pop('box', None); over.pop('boxbtn', None)
     d_ = dict(slug=slug, brand=brand, seed=k % 5, design=d, fonts=(font, body), hd=hd, icon=icon, cta=b1 or p['btn'][0], tagline=tag or title, blurb=f"{brand}: {p['blurb']}", hero=hero,
-              hero_pid=pick(prof, k, 0), banner_pid=pick(prof, k, 1), about_pid=pick(prof, k, 2), about_pid2=pick(prof, k, 3), services=services, why=wy, why_title=over.pop('why_title', 'Why choose ' + brand), why_sub='What sets us apart.',
+              hero_pid=pick(prof, k, 0, True), banner_pid=pick(prof, k, 1, True), about_pid=pick(prof, k, 2, True), about_pid2=pick(prof, k, 3, True), services=services, why=wy, why_title=over.pop('why_title', 'Why choose ' + brand), why_sub='What sets us apart.',
               about_title=abt or p['about'][0], about_text=abx or p['about'][1], about_more='Our team is always one call or message away.', steps_title='How it works', svc_title=over.pop('svc_title', 'What we offer'), svc_sub='Everything you need, in one place.',
               cta_title=ctitle or p['cta'][0], cta_text=ctext or p['cta'][1], ftcta=ftcta or p['cta'][0], stats=p['stats'], home=p['home'] or ['features', 'about', 'services', 'stats', 'steps', 'tms', 'faq', 'cta'])
     d_ = R.mk(p['cat'], p['steps'], p['faq'], **d_)

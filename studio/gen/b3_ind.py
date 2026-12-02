@@ -1,0 +1,25 @@
+from b3core import *
+S = S_
+LOGI = [
+ S('LOGI', 'skyfreight', 'SkyFreight', ('#d4202c', '#111827', '#14161f', '#14161f', '#ffffff', '#f4f5f8'), 'Poppins', 'strip', 'plane', 'full', 'Air and sea freight', 'Fast, reliable air and sea freight worldwide.', 'Express cargo, customs clearance and warehousing with a strong global network and clear tracking.', svc=0, radius='6'),
+ S('LOGI', 'logisco', 'Logisco', ('#f97316', '#0f766e', '#0a3a35', '#0a3a35', '#ffffff', '#eef7f5'), 'Poppins', 'solid', 'truck', 'full', 'Logistics and transportation', 'Welcome to Logisco cargo transport services.', 'Trucking, warehousing and freight forwarding that keep your items safe from door to door.', svc=0, why=1, radius='14'),
+ S('LOGI', 'tdstrucking', 'TDS Trucking', ('#2563eb', '#f59e0b', '#0b2a6f', '#0b2a6f', '#ffffff', '#eef3fd'), 'Manrope', 'solid', 'truck', 'full', 'Commercial transport', 'Transport solutions we will come together.', 'Commercial trucks, dedicated fleets and delivery that meets your schedule.', svc=0, radius='8'),
+ S('LOGI', 'haulmax', 'HaulMax', ('#facc15', '#111827', '#0f1115', '#f0f0f2', '#0f1115', '#181b22'), 'Oswald', 'dark', 'truck', 'full', 'Trucking and transport', 'The best trucking and experts in business.', 'Freight, hauling and logistics experts with a modern fleet and clear pricing.', svc=1, dk=True, btn='square', radius='3', body='Work Sans'),
+]
+CON = [
+ S('CONSTR', 'tzengineering', 'TZ Engineering', ('#d4202c', '#111111', '#0e0e10', '#f0f0f2', '#0e0e10', '#17171a'), 'Space Grotesk', 'dark', 'building', 'angle', 'Engineering company', 'Crafting the future with expertise.', 'Engineering and construction services built on expertise, safety and attention to detail.', dk=True, radius='6'),
+ S('CONSTR', 'auntri', 'Auntri Construction', ('#f5a300', '#0f2a56', '#0b1f3d', '#0b1f3d', '#ffffff', '#f6f4ee'), 'Poppins', 'solid', 'hardhat', 'full', 'World largest and trusted construction company', 'Build everything with passion.', 'Industry achievements, worldwide manufacture and quality production by a trusted contractor.', radius='4'),
+ S('CONSTR', 'boltbuild', 'Bolt Builders', ('#2563eb', '#f59e0b', '#0b2a8a', '#0b2a8a', '#ffffff', '#eef3fd'), 'Manrope', 'solid', 'wrench', 'center', 'Portfolio', 'Portfolio list of our construction work.', 'Electrical, cabling, wiring and maintenance projects, shown in a clean project grid.', radius='10'),
+ S('CONSTR', 'zonta', 'Zonta Construction', ('#f26a1b', '#111827', '#14161f', '#14161f', '#ffffff', '#fdf3ea'), 'Poppins', 'solid', 'hardhat', 'split', 'Quality construction', 'Quality construction, lasting impressions.', 'Building services, renovation and project management with a free quote form.', radius='6'),
+ S('CONSTR', 'konstruk', 'Konstruk', ('#facc15', '#111111', '#111111', '#161616', '#ffffff', '#f6f4ea'), 'Archivo Black', 'solid', 'ruler', 'full', 'Construction solutions', 'We build something new and consistent.', 'Construction solutions focused on future readiness with a free consultation.', btn='square', radius='3'),
+ S('CONSTR', 'amanu', 'Amanu Industrial', ('#f26a1b', '#14285a', '#14285a', '#14285a', '#ffffff', '#fdf3ea'), 'Poppins', 'strip', 'hardhat', 'full', 'Building solutions', 'Provide effective building solutions.', 'Develop comprehensive solutions for each project, ready to bring bigger and better projects to life.', radius='6'),
+ S('CONSTR', 'fensterwerk', 'Fensterwerk', ('#1d6bf3', '#0b2a6f', '#0b2a6f', '#0b2a6f', '#ffffff', '#eef3fd'), 'Manrope', 'solid', 'home', 'full', 'Windows and doors', 'Quality windows and doors at a fair price.', 'Choose your category: premium windows, doors and glazing for homes and offices.', radius='6'),
+]
+IND = [
+ S('INDUS', 'shiningind', 'Shining Industries', ('#f26a1b', '#1f2937', '#14161f', '#f0f0f2', '#14161f', '#1d2030'), 'Barlow Condensed', 'dark', 'bolt', 'angle', 'Industrial trade services', 'Creativity is our passion.', 'Welding, trade services and industrial supply for plants and factories.', dk=True, radius='4', body='Barlow'),
+ S('INDUS', 'oeelco', 'Oeelco Energy', ('#f26a1b', '#0f172a', '#0f172a', '#101828', '#ffffff', '#fdf3ea'), 'Poppins', 'solid', 'bolt', 'full', 'Energy company', 'Meeting future demand in a sustainable way.', 'Providing affordable and reliable energy, with a commitment to sustainable development.', radius='4'),
+ S('INDUS', 'daelim', 'Daelim Corporation', ('#1d4ed8', '#111827', '#0f1d4a', '#0f1d4a', '#ffffff', '#f2f4fa'), 'Manrope', 'clear', 'building', 'full', 'Business area and innovation', 'Innovation across every business area.', 'A diversified industrial group: shipping, plant, construction and technology.', radius='2'),
+ S('INDUS', 'industo', 'Industo', ('#f5a300', '#1f2937', '#14161f', '#14161f', '#ffffff', '#fdf6e8'), 'Poppins', 'solid', 'tool', 'full', 'Technology trade association', 'The UK\'s technology trade association.', 'Building a more competitive business sector with trade members, support and events.', radius='4'),
+]
+SPECS = LOGI + CON + IND
+if __name__ == '__main__': run(SPECS, sys.argv[1:])

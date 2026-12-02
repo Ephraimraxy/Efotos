@@ -30,5 +30,5 @@ msg = 'Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session
 sh(f'cd /home/user/Efotos && git add studio/gen studio/shared && git commit -q -m "Studio: {bslug} templates ({len(SP)})\n\n{msg}" && git push -q origin claude/modest-dirac-y278op')
 sh(f'cd {BB} && git add app/routes/websites/websites.jsx public/templates public/websites/tpl-*.jpg && git commit -q -m "Websites catalogue: {len(SP)} {bslug} templates\n\n{msg}"')
 p = sh(f'cd {BB} && git push origin main 2>&1 | tail -2')
-if 'rejected' in p.stdout or 'failed' in p.stdout: print(sh(f'cd {BB} && git fetch -q origin main && git merge --no-edit FETCH_HEAD 2>&1 | tail -1 && git push -q origin main 2>&1 | tail -1').stdout)
+if 'hint' in p.stdout or 'rejected' in p.stdout or 'failed' in p.stdout: print(sh(f'cd {BB} && git fetch -q origin main && git merge --no-edit FETCH_HEAD 2>&1 | tail -1 && git push -q origin main 2>&1 | tail -1').stdout)
 print('bundle', out, round(os.path.getsize(out) / 1e6, 1), 'MB;', sh(f'cd {BB} && git status -sb | head -1').stdout.strip())
